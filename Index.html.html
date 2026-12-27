@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RadGuide — X-Ray Positioning &amp; Exposure Reference</title>
+  <style>
+    /* ================= DESIGN TOKENS (LIGHT & DARK) ================= */
+    :root {
+      --bg: #f4f7fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --border: #e2e8f0;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: #ccfbf1;
+      --accent-text: #115e59;
+      --blue: #0284c7;
+      --blue-soft: #e0f2fe;
+      --blue-text: #075985;
+      --amber-soft: #fef3c7;
+      --amber-text: #92400e;
+      --rose-soft: #ffe4e6;
+      --rose-text: #9f1239;
+      --emerald-soft: #d1fae5;
+      --emerald-text: #065f46;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --border: #1f2937;
+      --accent: #14b8a6;
+      --accent-hover: #2dd4bf;
+      --accent-soft: rgba(20, 184, 166, 0.16);
+      --accent-text: #5eead4;
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.14);
+      --blue-text: #7dd3fc;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-text: #fcd34d;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --rose-text: #fda4af;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --emerald-text: #6ee7b7;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ================= RESET & BASE ================= */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    button, input { font-family: inherit; }
+
+    /* ================= HEADER & NAV ================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0d9488, #0284c7);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(13, 148, 136, 0.28);
+    }
+
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pwa-badge {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald-text);
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pwa-badge.show { display: inline-flex; }
+
+    .star-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-soft);
+      font-size: 1rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .star-btn:hover { border-color: #f59e0b; color: #f59e0b; transform: scale(1.05); }
+    .star-btn.saved {
+      background: var(--amber-soft);
+      border-color: #f59e0b;
+      color: #d97706;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .suggest-banner {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .suggest-banner h3 { font-size: 1rem; font-weight: 700; }
+    .suggest-banner p { font-size: 0.84rem; color: var(--text-soft); margin-top: 2px; }
+
+    /* ================= MODAL ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(2px);
+    }
+    .modal-overlay.open { display: flex; animation: fadeIn 0.18s ease-out; }
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-card textarea, .modal-card select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .modal-card textarea:focus, .modal-card select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-soft);
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+    .modal-close:hover { background: var(--surface-alt); color: var(--text); }
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    @media (max-width: 520px) {
+      .pwa-badge span.pwa-text { display: none; }
+    }
+
+    .nav-bar {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 8px 16px 10px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-bar::-webkit-scrollbar { display: none; }
+
+    .nav-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 11px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .nav-tab:hover { background: var(--surface-alt); color: var(--text); }
+    .nav-tab.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(13, 148, 136, 0.28);
+    }
+
+    /* ================= MAIN LAYOUT ================= */
+    .container {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      flex: 1;
+    }
+
+    .tab-panel { display: none; animation: fadeIn 0.2s ease-out; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head p {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    /* ================= SEARCH & FILTER ================= */
+    .search-box {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-soft);
+      pointer-events: none;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.16s, box-shadow 0.16s;
+    }
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .pill:hover { border-color: var(--accent); color: var(--text); }
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .count-label {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    /* ================= GRIDS & CARDS ================= */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .grid, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      overflow: hidden;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-title { font-size: 1.02rem; font-weight: 700; line-height: 1.3; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge-teal { background: var(--accent-soft); color: var(--accent-text); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue-text); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber-text); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose-text); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald-text); }
+
+    .diagram-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+    }
+    .diagram-box svg { width: 100%; height: 76px; display: block; }
+
+    .info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+    .info-list strong { color: var(--text); }
+
+    .callout {
+      margin: auto -18px -18px;
+      padding: 12px 18px;
+      font-size: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+    .callout-amber { background: var(--amber-soft); color: var(--amber-text); }
+    .callout-emerald { background: var(--emerald-soft); color: var(--emerald-text); }
+
+    /* ================= CALCULATORS ================= */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .form-grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    .toggle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--text); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+    .btn-dark {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--surface);
+      width: 100%;
+    }
+    .btn-dark:hover { opacity: 0.9; color: var(--surface); }
+
+    .result-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--accent-soft);
+    }
+    .result-box.blue { background: var(--blue-soft); }
+    .result-label { font-size: 0.75rem; font-weight: 700; color: var(--accent-text); }
+    .result-box.blue .result-label { color: var(--blue-text); }
+    .result-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+      letter-spacing: -0.02em;
+    }
+    .result-note { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+
+    .habitus-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 640px) { .habitus-grid { grid-template-columns: 1fr; } }
+    .habitus-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .habitus-item small { font-size: 0.74rem; color: var(--text-soft); font-weight: 600; }
+    .habitus-item strong { display: block; font-size: 0.96rem; margin: 3px 0; }
+    .habitus-item span { font-size: 0.76rem; color: var(--text-muted); }
+
+    /* ================= LISTS & TABLES ================= */
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+    .check-list li { display: flex; gap: 8px; align-items: flex-start; }
+    .check-mark { color: var(--accent); font-weight: 800; flex-shrink: 0; }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-soft);
+      background: var(--surface-alt);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* ================= TOAST ================= */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    [data-theme="dark"] .toast { background: var(--accent); color: #042f2e; }
+    .toast.show { display: flex; }
+
+    /* ================= FOOTER ================= */
+    .site-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--text-soft);
+    }
+    .footer-inner strong { color: var(--text); font-weight: 600; }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-soft);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>RadGuide</h1>
+          <p>X-Ray Positioning &amp; Exposure Reference</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="pwaStatus" class="pwa-badge" title="RadGuide is cached for offline use">
+          <span>●</span>
+          <span class="pwa-text">Offline Ready</span>
+        </span>
+        <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle light and dark theme">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-bar" role="tablist" aria-label="RadGuide sections">
+      <button class="nav-tab active" data-tab="positioning" role="tab">🦴 Positioning Library</button>
+      <button class="nav-tab" data-tab="calculators" role="tab">🧮 Exposure Calculators</button>
+      <button class="nav-tab" data-tab="artifacts" role="tab">⚠️ Reject Analysis &amp; Artifacts</button>
+      <button class="nav-tab" data-tab="portable" role="tab">🛏️ Pediatric &amp; Portable</button>
+      <button class="nav-tab" data-tab="cheatsheet" role="tab">📚 Cheat Sheet &amp; References</button>
+    </nav>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="container">
+
+    <!-- ===== 1. POSITIONING LIBRARY ===== -->
+    <section id="tab-positioning" class="tab-panel active">
+      <div class="section-head">
+        <div>
+          <h2>Positioning Library</h2>
+          <p>High-yield X-ray projections with CR landmarks, SID, technique guides, and repeat-prevention tips.</p>
+        </div>
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input id="posSearch" type="text" placeholder="Search view, CR, or region..." />
+        </div>
+      </div>
+
+      <div class="pills" id="regionPills">
+        <button class="pill active" data-region="All">All</button>
+        <button class="pill" data-region="Saved" id="savedPill">★ Saved (0)</button>
+        <button class="pill" data-region="Chest">Chest</button>
+        <button class="pill" data-region="Abdomen">Abdomen</button>
+        <button class="pill" data-region="Extremities">Extremities</button>
+        <button class="pill" data-region="Spine">Spine</button>
+        <button class="pill" data-region="Skull/Trauma">Skull/Trauma</button>
+      </div>
+
+      <div id="posCount" class="count-label">Showing 10 projections</div>
+      <div id="posGrid" class="grid"></div>
+
+      <div class="suggest-banner">
+        <div>
+          <h3>Missing a projection?</h3>
+          <p>Suggest a new X-ray view or clinical tip to help expand RadGuide for everyone.</p>
+        </div>
+        <button type="button" class="btn btn-primary" data-open-suggest>+ Suggest a View</button>
+      </div>
+    </section>
+
+    <!-- ===== 2. EXPOSURE CALCULATORS ===== -->
+    <section id="tab-calculators" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h2>Exposure Calculators</h2>
+          <p>Fast clinical calculations for the 15% Rule, Inverse Square Law (SID), and patient habitus adjustments.</p>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 18px;">
+        <!-- 15% Rule Calculator -->
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <h3 class="card-title">15% Rule Calculator</h3>
+              <p style="font-size:0.78rem; color:var(--text-soft);">Maintain receptor exposure when shifting kVp &amp; mAs.</p>
+            </div>
+            <span class="badge badge-teal">kVp / mAs</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="kvpInput">Original kVp</label>
+              <input id="kvpInput" type="number" value="80" min="40" max="150" />
+            </div>
+            <div class="field">
+              <label for="masInput">Original mAs</label>
+              <input id="masInput" type="number" value="10" min="0.1" step="0.1" />
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <button id="btnInc15" type="button" class="btn btn-primary">↑ Increase kVp +15%</button>
+            <button id="btnDec15" type="button" class="btn">↓ Decrease kVp -15%</button>
+          </div>
+
+          <div class="result-box">
+            <div class="result-label">New Recommended Technique</div>
+            <div class="result-value"><span id="newKvp">92</span> kVp &nbsp;/&nbsp; <span id="newMas">5.0</span> mAs</div>
+            <div id="ruleNote" class="result-note">Increasing kVp by 15% allows halving mAs (0.5×) for similar exposure and lower patient dose.</div>
+          </div>
+
+          <button id="copy15Btn" type="button" class="btn btn-dark">📋 Copy Summary</button>
+        </div>
+
+        <!-- Inverse Square Law / SID Calculator -->
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <h3 class="card-title">Inverse Square Law / SID</h3>
+              <p style="font-size:0.78rem; color:var(--text-soft);">New mAs = Old mAs × (New SID² / Old SID²)</p>
+            </div>
+            <span class="badge badge-blue">SID</span>
+          </div>
+
+          <div class="toggle-row">
+            <button id="preset100to180" type="button" class="btn btn-primary">100 cm → 180 cm (40"→72")</button>
+            <button id="preset180to100" type="button" class="btn">180 cm → 100 cm (72"→40")</button>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="oldMasSid">Original mAs</label>
+              <input id="oldMasSid" type="number" value="10" min="0.1" step="0.1" />
+            </div>
+            <div class="field">
+              <label for="oldSid">Old SID (cm)</label>
+              <input id="oldSid" type="number" value="100" min="40" max="300" />
+            </div>
+            <div class="field">
+              <label for="newSid">New SID (cm)</label>
+              <input id="newSid" type="number" value="180" min="40" max="300" />
+            </div>
+          </div>
+
+          <div class="result-box blue">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:12px;">
+              <div>
+                <div class="result-label">Required New mAs</div>
+                <div class="result-value"><span id="newMasSid">32.4</span> <span style="font-size:1rem; font-weight:700; color:var(--text-muted);">mAs</span></div>
+              </div>
+              <div style="text-align:right;">
+                <div class="result-label">Multiplier</div>
+                <div id="sidMultiplier" class="result-value" style="color:var(--blue-text);">3.24×</div>
+              </div>
+            </div>
+            <div id="sidNote" class="result-note">Moving SID from 100 cm to 180 cm adjusts required mAs by 3.24×.</div>
+          </div>
+
+          <button id="copySidBtn" type="button" class="btn btn-dark">📋 Copy Summary</button>
+        </div>
+      </div>
+
+      <!-- Patient Size / Habitus Quick Adjuster -->
+      <div class="card">
+        <div class="card-top" style="flex-wrap: wrap;">
+          <div>
+            <span class="badge badge-teal" style="margin-bottom:6px;">Clinical Adaptation</span>
+            <h3 class="card-title">Patient Size / Habitus Quick Adjuster</h3>
+            <p style="font-size:0.78rem; color:var(--text-soft);">Select patient body habitus to view typical DR/CR exposure adjustments relative to an average adult.</p>
+          </div>
+          <div class="pills" style="margin:0;" id="habitusPills">
+            <button class="pill" data-habitus="thin">Thin / Pediatric</button>
+            <button class="pill active" data-habitus="average">Average Adult</button>
+            <button class="pill" data-habitus="large">Large / Obese</button>
+          </div>
+        </div>
+        <div id="habitusGrid" class="habitus-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===== 3. REJECT ANALYSIS & ARTIFACTS ===== -->
+    <section id="tab-artifacts" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h2>Reject Analysis &amp; Artifacts</h2>
+          <p>Spot common radiographic artifacts and positioning errors fast, with causes and practical fixes.</p>
+        </div>
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input id="artSearch" type="text" placeholder="Search artifact, cause, or fix..." />
+        </div>
+      </div>
+
+      <div id="artGrid" class="grid"></div>
+    </section>
+
+    <!-- ===== 4. PEDIATRIC & PORTABLE ===== -->
+    <section id="tab-portable" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h2>Pediatric &amp; Portable</h2>
+          <p>Bedside ICU/ward reminders and ALARA pediatric dose-reduction tips for safer, cleaner exams.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-top">
+            <h3 class="card-title">🛏️ Portable Chest (AP) — ICU / Ward</h3>
+            <span class="badge badge-amber">Portable</span>
+          </div>
+          <ul class="check-list">
+            <li><span class="check-mark">✓</span><span><strong>SID Limits:</strong> Use the longest safe SID possible (typically <strong>100–120 cm</strong> / 40–48 in) to reduce cardiac magnification.</span></li>
+            <li><span class="check-mark">✓</span><span><strong>Grid vs Non-Grid:</strong> Prefer <strong>non-grid</strong> for thin patients or low-ratio aligned grid if patient is large; keep beam strictly perpendicular to grid to avoid cut-off.</span></li>
+            <li><span class="check-mark">✓</span><span><strong>Angling:</strong> Match patient posture (~<strong>5° caudad</strong> if supine to prevent apical lordosis and keep clavicles over upper lungs).</span></li>
+            <li><span class="check-mark">✓</span><span><strong>Safety &amp; Labeling:</strong> Watch ET tubes, central lines, and ECG leads. Always add R/L marker and annotate <em>AP Portable + posture</em>.</span></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <h3 class="card-title">🩻 Portable Abdomen (AP Supine)</h3>
+            <span class="badge badge-amber">Portable</span>
+          </div>
+          <ul class="check-list">
+            <li><span class="check-mark">✓</span><span><strong>SID:</strong> Keep standard <strong>100 cm (40 in)</strong> perpendicular to IR, centered at the iliac crests.</span></li>
+            <li><span class="check-mark">✓</span><span><strong>Grid Alignment:</strong> When using a portable grid, confirm <strong>zero tilt</strong> and exact midline centering to prevent grid cut-off.</span></li>
+            <li><span class="check-mark">✓</span><span><strong>Respiration:</strong> Expose on <strong>full expiration</strong> to elevate the diaphragm and reveal more abdominal anatomy.</span></li>
+            <li><span class="check-mark">✓</span><span><strong>Prep Check:</strong> Smooth wrinkled sheets and clear buttons, tubing, or thick folded blankets under the abdomen.</span></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <h3 class="card-title">👶 Pediatric Dose Reduction (ALARA)</h3>
+            <span class="badge badge-emerald">Pediatric</span>
+          </div>
+          <ul class="check-list">
+            <li><span class="check-mark">✓</span><span><strong>Shortest Exposure Time:</strong> Pair high mA with the <strong>shortest time</strong> possible to freeze crying or involuntary motion.</span></li>
+            <li><span class="check-mark">✓</span><span><strong>Skip Unnecessary Grids:</strong> For thin pediatric parts (<strong>&lt;10–12 cm</strong>), use non-grid tabletop to drastically cut radiation dose.</span></li>
+            <li><span class="check-mark">✓</span><span><strong>Tight Collimation:</strong> Collimate strictly to the anatomy of interest before exposure — never rely on digital cropping.</span></li>
+            <li><span class="check-mark">✓</span><span><strong>Shielding Policy:</strong> Follow local ALARA/department shielding policies without obscuring diagnostic regions.</span></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <h3 class="card-title">🛡️ Immobilization &amp; Room Safety</h3>
+            <span class="badge badge-emerald">Safety</span>
+          </div>
+          <ul class="check-list">
+            <li><span class="check-mark">✓</span><span><strong>Immobilization Aids First:</strong> Use Pigg-O-Stat, sponges, tape, or sheets before asking anyone to hold the child.</span></li>
+            <li><span class="check-mark">✓</span><span><strong>Caregiver Protection:</strong> If holding is unavoidable, provide a <strong>lead apron &amp; thyroid shield</strong> and keep hands out of the primary beam.</span></li>
+            <li><span class="check-mark">✓</span><span><strong>Prep Before Positioning:</strong> Set tube, IR, and exposure factors <em>before</em> placing the infant on the detector.</span></li>
+            <li><span class="check-mark">✓</span><span><strong>Mobile Distance Rule:</strong> Announce clearly before exposure and stand at least <strong>2 meters</strong> away behind protection.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 5. CHEAT SHEET & REFERENCES ===== -->
+    <section id="tab-cheatsheet" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h2>Cheat Sheet &amp; References</h2>
+          <p>Quick comparison tables for exams, viva prep, and clinical rotations, plus academic references.</p>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 18px;">
+        <!-- kVp vs mAs Table -->
+        <div class="card">
+          <h3 class="card-title">kVp vs. mAs</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Factor</th><th>Controls</th><th>Primary Image Effect</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>kVp</strong></td>
+                  <td>Beam energy / penetration (quality)</td>
+                  <td><strong>Contrast</strong> (higher kVp = longer scale / lower contrast, lower patient dose).</td>
+                </tr>
+                <tr>
+                  <td><strong>mAs</strong></td>
+                  <td>Photon quantity (number of X-rays)</td>
+                  <td><strong>Receptor exposure</strong> &amp; patient dose (directly proportional).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PA vs AP Table -->
+        <div class="card">
+          <h3 class="card-title">PA vs. AP (Chest)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>View</th><th>Heart / OID</th><th>Key Result</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>PA Chest</strong></td>
+                  <td>Heart close to IR (180 cm SID)</td>
+                  <td>Minimal magnification, sharper cardiac border, scapulae rolled out.</td>
+                </tr>
+                <tr>
+                  <td><strong>AP Chest</strong></td>
+                  <td>Heart farther from IR (100–120 cm)</td>
+                  <td>Increased heart magnification, wider mediastinum, scapulae often in lungs.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Grid vs Non-Grid Table -->
+        <div class="card">
+          <h3 class="card-title">Grid vs. Non-Grid</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Setup</th><th>When to Use</th><th>Trade-Off</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Grid</strong></td>
+                  <td>Part <strong>&gt; 10–12 cm</strong> thick or <strong>&gt; 60–70 kVp</strong></td>
+                  <td>Removes scatter &amp; improves contrast, requires higher mAs / dose.</td>
+                </tr>
+                <tr>
+                  <td><strong>Non-Grid</strong></td>
+                  <td>Part <strong>&lt; 10 cm</strong> (hand, wrist, small peds)</td>
+                  <td>Minimal scatter naturally, significantly lower patient dose.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Academic References Note -->
+        <div class="card">
+          <h3 class="card-title">Academic References &amp; Note</h3>
+          <ul class="check-list">
+            <li><span class="check-mark">•</span><span><strong>Bontrager’s Textbook of Radiographic Positioning and Related Anatomy:</strong> General reference for CR landmarks, SID, and evaluation criteria.</span></li>
+            <li><span class="check-mark">•</span><span><strong>Merrill’s Atlas of Radiographic Positioning and Procedures:</strong> General reference for projection variations and positioning standards.</span></li>
+            <li><span class="check-mark">•</span><span><strong>Educational Disclaimer:</strong> RadGuide is a quick-reference study aid. Always follow local hospital protocols, AEC calibration, and supervising technologist guidance.</span></li>
+          </ul>
+          <div style="margin-top: auto; padding-top: 6px;">
+            <button type="button" class="btn btn-primary" style="width:100%;" data-open-suggest>💡 Suggest a View or Correction</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= SUGGEST-A-VIEW MODAL ================= -->
+  <div id="suggestModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="suggestModalTitle">
+    <div class="modal-card">
+      <div class="card-top" style="align-items:center;">
+        <div>
+          <h3 id="suggestModalTitle" class="card-title">Suggest a View</h3>
+          <p style="font-size:0.78rem; color:var(--text-soft);">Build a quick request and copy it or open the form.</p>
+        </div>
+        <button type="button" id="closeSuggestModal" class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="field">
+        <label for="reqViewName">Projection Name</label>
+        <input id="reqViewName" type="text" placeholder="e.g., Ankle Mortise, Pelvis AP, Scaphoid" />
+      </div>
+
+      <div class="field">
+        <label for="reqRegion">Anatomical Region</label>
+        <select id="reqRegion">
+          <option value="Chest">Chest</option>
+          <option value="Abdomen">Abdomen</option>
+          <option value="Extremities" selected>Extremities</option>
+          <option value="Spine">Spine</option>
+          <option value="Skull/Trauma">Skull/Trauma</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="reqNotes">Notes (CR, SID, or why it helps)</label>
+        <textarea id="reqNotes" rows="3" placeholder="Optional details, positioning tips, or exam focus..."></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="copyReqBtn" class="btn">📋 Copy Request</button>
+        <a id="openFormLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration:none; display:inline-flex; align-items:center;">Open Request Form</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST ================= -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span>✅</span>
+    <span id="toastText">Copied to clipboard!</span>
+  </div>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <strong>© 2026 RadGuide — Created by Mubeen</strong>
+    </div>
+  </footer>
+
+  <!-- ================= JAVASCRIPT ================= -->
+  <script>
+    // ---------- CONFIG: GOOGLE FORM URL ----------
+    // Paste your Google Form URL here when ready (leave empty to use the built-in copy fallback).
+    const SUGGEST_FORM_URL = "";
+
+    // ---------- DATA: POSITIONING LIBRARY (10 HIGH-YIELD VIEWS) ----------
+    const POSITIONS = [
+      {
+        name: "Chest PA",
+        region: "Chest",
+        cr: "T7 (18–20 cm below vertebra prominens)",
+        sid: "180 cm (72 in)",
+        tech: "110–125 kVp | 2–5 mAs (Grid / AEC)",
+        criteria: "10 posterior ribs visible, no rotation (SC joints equidistant), scapulae out of lung fields, sharp CP angles.",
+        repeat: "Uneven shoulders causing rotation, clipped costophrenic angles, or shallow inspiration.",
+        svg: `<svg viewBox="0 0 120 74" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="86" y="10" width="8" height="54" rx="2" stroke="#0d9488" fill="#0d9488" fill-opacity="0.2"/>
+          <ellipse cx="70" cy="37" rx="11" ry="19" stroke="#64748b"/>
+          <path d="M12 37h52" stroke="#0284c7" stroke-dasharray="4 3"/>
+          <polygon points="66,37 59,33 59,41" fill="#0284c7" stroke="none"/>
+          <text x="10" y="29" font-size="9" fill="currentColor" stroke="none" opacity="0.75">CR ⟂ T7</text>
+          <text x="10" y="53" font-size="8" fill="#64748b" stroke="none">180 cm</text>
+        </svg>`
+      },
+      {
+        name: "Chest Lateral",
+        region: "Chest",
+        cr: "T7, mid-coronal plane (left lateral standard)",
+        sid: "180 cm (72 in)",
+        tech: "110–125 kVp | 6–12 mAs (Grid / AEC)",
+        criteria: "Arms raised fully, superimposed posterior ribs, open costophrenic angles, clear retrosternal & retrocardiac spaces.",
+        repeat: "Arms superimposing upper lung fields or rotated torso separating posterior ribs.",
+        svg: `<svg viewBox="0 0 120 74" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="86" y="10" width="8" height="54" rx="2" stroke="#0d9488" fill="#0d9488" fill-opacity="0.2"/>
+          <rect x="62" y="18" width="16" height="38" rx="7" stroke="#64748b"/>
+          <path d="M12 37h44" stroke="#0284c7" stroke-dasharray="4 3"/>
+          <polygon points="58,37 51,33 51,41" fill="#0284c7" stroke="none"/>
+          <text x="10" y="29" font-size="9" fill="currentColor" stroke="none" opacity="0.75">L-Lat CR</text>
+        </svg>`
+      },
+      {
+        name: "Abdomen AP Supine",
+        region: "Abdomen",
+        cr: "Mid-sagittal plane at level of iliac crests",
+        sid: "100 cm (40 in)",
+        tech: "70–80 kVp | 20–40 mAs (Grid / AEC)",
+        criteria: "Symphysis pubis to upper abdomen included, psoas margins visible, no rotation, exposed on full expiration.",
+        repeat: "Clipped symphysis pubis or motion blur from breathing during exposure.",
+        svg: `<svg viewBox="0 0 120 74" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="24" y="55" width="72" height="6" rx="2" stroke="#0d9488" fill="#0d9488" fill-opacity="0.2"/>
+          <ellipse cx="60" cy="42" rx="26" ry="9" stroke="#64748b"/>
+          <path d="M60 8v27" stroke="#0284c7" stroke-dasharray="4 3"/>
+          <polygon points="60,37 56,30 64,30" fill="#0284c7" stroke="none"/>
+          <text x="67" y="20" font-size="9" fill="currentColor" stroke="none" opacity="0.75">Iliac Crest</text>
+        </svg>`
+      },
+      {
+        name: "Hand PA",
+        region: "Extremities",
+        cr: "3rd MCP joint, perpendicular to IR",
+        sid: "100 cm (40 in)",
+        tech: "50–55 kVp | 2–4 mAs (Non-Grid)",
+        criteria: "Entire hand + 2.5 cm distal forearm, fingers slightly separated, open IP & MCP joint spaces, no rotation.",
+        repeat: "Fingers touching/overlapping or clipped fingertips from tight collimation.",
+        svg: `<svg viewBox="0 0 120 74" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="26" y="54" width="68" height="6" rx="2" stroke="#0d9488" fill="#0d9488" fill-opacity="0.2"/>
+          <rect x="38" y="45" width="44" height="6" rx="3" stroke="#64748b"/>
+          <path d="M60 10v29" stroke="#0284c7" stroke-dasharray="4 3"/>
+          <polygon points="60,41 56,34 64,34" fill="#0284c7" stroke="none"/>
+          <text x="67" y="24" font-size="9" fill="currentColor" stroke="none" opacity="0.75">3rd MCP</text>
+        </svg>`
+      },
+      {
+        name: "Wrist PA",
+        region: "Extremities",
+        cr: "Mid-carpal area, perpendicular to IR",
+        sid: "100 cm (40 in)",
+        tech: "50–55 kVp | 2–4 mAs (Non-Grid)",
+        criteria: "Distal radius/ulna to mid-metacarpals included, hand slightly arched to open intercarpal joints, no rotation.",
+        repeat: "Flat hand leaving scaphoid/carpal joints closed or excessive radial/ulnar deviation.",
+        svg: `<svg viewBox="0 0 120 74" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="26" y="54" width="68" height="6" rx="2" stroke="#0d9488" fill="#0d9488" fill-opacity="0.2"/>
+          <rect x="42" y="44" width="36" height="7" rx="3" stroke="#64748b"/>
+          <path d="M60 10v28" stroke="#0284c7" stroke-dasharray="4 3"/>
+          <polygon points="60,40 56,33 64,33" fill="#0284c7" stroke="none"/>
+          <text x="67" y="24" font-size="9" fill="currentColor" stroke="none" opacity="0.75">Mid-carpal</text>
+        </svg>`
+      },
+      {
+        name: "Knee AP",
+        region: "Extremities",
+        cr: "1.25 cm below apex of patella (0–5° cephalad/caudad per habitus)",
+        sid: "100 cm (40 in)",
+        tech: "60–70 kVp | 4–8 mAs (Non-Grid or Grid)",
+        criteria: "Open femorotibial joint space, patella centered on distal femur, slight overlap of fibular head with tibia.",
+        repeat: "Closed joint space from wrong CR angle or rotated leg shifting the patella.",
+        svg: `<svg viewBox="0 0 120 74" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="26" y="55" width="68" height="6" rx="2" stroke="#0d9488" fill="#0d9488" fill-opacity="0.2"/>
+          <path d="M30 43h25l5-4 5 4h25" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+          <path d="M60 10v24" stroke="#0284c7" stroke-dasharray="4 3"/>
+          <polygon points="60,36 56,29 64,29" fill="#0284c7" stroke="none"/>
+          <text x="67" y="22" font-size="9" fill="currentColor" stroke="none" opacity="0.75">CR Apex</text>
+        </svg>`
+      },
+      {
+        name: "Shoulder AP (Internal / External)",
+        region: "Extremities",
+        cr: "2.5 cm inferior to coracoid process, ⟂ to IR",
+        sid: "100 cm (40 in)",
+        tech: "65–75 kVp | 8–15 mAs (Grid)",
+        criteria: "External: greater tubercle in profile. Internal: lesser tubercle in profile, humeral head overlaps glenoid.",
+        repeat: "Epicondyles not aligned properly (insufficient internal/external rotation).",
+        svg: `<svg viewBox="0 0 120 74" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="26" y="55" width="68" height="6" rx="2" stroke="#0d9488" fill="#0d9488" fill-opacity="0.2"/>
+          <circle cx="60" cy="41" r="8" stroke="#64748b"/>
+          <path d="M60 8v21" stroke="#0284c7" stroke-dasharray="4 3"/>
+          <polygon points="60,31 56,24 64,24" fill="#0284c7" stroke="none"/>
+          <text x="67" y="20" font-size="9" fill="currentColor" stroke="none" opacity="0.75">Coracoid</text>
+        </svg>`
+      },
+      {
+        name: "Lumbar Spine AP",
+        region: "Spine",
+        cr: "Level of iliac crest (L4–L5), mid-sagittal plane",
+        sid: "100 cm (40 in)",
+        tech: "75–85 kVp | 25–50 mAs (Grid / AEC)",
+        criteria: "T12–S1 visible, SI joints symmetric, spinous processes centered, psoas margins visible.",
+        repeat: "Knees left straight (exaggerated lordosis closing discs) or rotated pelvis.",
+        svg: `<svg viewBox="0 0 120 74" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="24" y="55" width="72" height="6" rx="2" stroke="#0d9488" fill="#0d9488" fill-opacity="0.2"/>
+          <path d="M28 42h64" stroke="#64748b" stroke-width="7" stroke-linecap="round"/>
+          <path d="M60 8v26" stroke="#0284c7" stroke-dasharray="4 3"/>
+          <polygon points="60,36 56,29 64,29" fill="#0284c7" stroke="none"/>
+          <text x="67" y="20" font-size="9" fill="currentColor" stroke="none" opacity="0.75">L4–L5</text>
+        </svg>`
+      },
+      {
+        name: "Cervical Spine Lateral",
+        region: "Spine",
+        cr: "C4 (thyroid cartilage level), horizontal beam ⟂ to IR",
+        sid: "180 cm (72 in)",
+        tech: "70–80 kVp | 10–20 mAs (Grid / Air-gap)",
+        criteria: "All C1–C7/T1 junction visible, shoulders relaxed downward, superimposed mandibular rami.",
+        repeat: "Shoulders obscuring C7–T1 because patient was not coached to depress shoulders.",
+        svg: `<svg viewBox="0 0 120 74" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="86" y="10" width="8" height="54" rx="2" stroke="#0d9488" fill="#0d9488" fill-opacity="0.2"/>
+          <rect x="64" y="21" width="9" height="32" rx="4" stroke="#64748b"/>
+          <path d="M12 37h46" stroke="#0284c7" stroke-dasharray="4 3"/>
+          <polygon points="60,37 53,33 53,41" fill="#0284c7" stroke="none"/>
+          <text x="10" y="28" font-size="9" fill="currentColor" stroke="none" opacity="0.75">180 cm</text>
+        </svg>`
+      },
+      {
+        name: "Skull Lateral (Trauma HBL)",
+        region: "Skull/Trauma",
+        cr: "5 cm superior to EAM, horizontal beam ⟂ to IR",
+        sid: "100 cm (40 in)",
+        tech: "70–80 kVp | 12–20 mAs (Grid)",
+        criteria: "Superimposed orbital roofs & mandibular rami, sella turcica in profile, no tilt or rotation.",
+        repeat: "Tilt or rotation separating the mandibular rami / orbital plates.",
+        svg: `<svg viewBox="0 0 120 74" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="86" y="10" width="8" height="54" rx="2" stroke="#0d9488" fill="#0d9488" fill-opacity="0.2"/>
+          <circle cx="65" cy="37" r="13" stroke="#64748b"/>
+          <path d="M12 37h36" stroke="#0284c7" stroke-dasharray="4 3"/>
+          <polygon points="50,37 43,33 43,41" fill="#0284c7" stroke="none"/>
+          <text x="10" y="28" font-size="9" fill="currentColor" stroke="none" opacity="0.75">HBL CR</text>
+        </svg>`
+      }
+    ];
+
+    // ---------- DATA: REJECT ANALYSIS & ARTIFACTS ----------
+    const ARTIFACTS = [
+      {
+        title: "Motion Blur",
+        tag: "Quality",
+        spot: "Fuzzy bone trabeculae, blurred diaphragm or cardiac borders.",
+        cause: "Patient breathing, tremor, or overly long exposure time.",
+        fix: "Use shortest exposure time (higher mA), clear breath-hold cues, and immobilization."
+      },
+      {
+        title: "Quantum Mottle",
+        tag: "Exposure",
+        spot: "Grainy, salt-and-pepper noise visible across soft tissues.",
+        cause: "Insufficient mAs / too few photons reaching the digital receptor.",
+        fix: "Increase mAs appropriately; do not rely on windowing to hide low-dose noise."
+      },
+      {
+        title: "Grid Cut-Off",
+        tag: "Equipment",
+        spot: "Density loss along one side or both edges of the image.",
+        cause: "Off-center CR, tilted grid, upside-down focused grid, or wrong SID.",
+        fix: "Center CR to grid midline, keep beam perpendicular, and match SID to grid focus."
+      },
+      {
+        title: "Double Exposure",
+        tag: "Workflow",
+        spot: "Two separate anatomical images superimposed on one radiograph.",
+        cause: "Re-using an un-erased CR cassette or failing to reset exposure slot.",
+        fix: "Keep exposed and unexposed cassettes clearly separated at all times."
+      },
+      {
+        title: "Excessive Scatter / Fog",
+        tag: "Contrast",
+        spot: "Flat, foggy gray image with reduced bone-to-soft-tissue contrast.",
+        cause: "Wide-open collimation, missing grid on thick parts, or overly high kVp.",
+        fix: "Collimate tightly to the anatomy and use a grid for parts thicker than 10–12 cm."
+      },
+      {
+        title: "Rotation / Clipped Anatomy",
+        tag: "Positioning",
+        spot: "Asymmetric landmarks (e.g., uneven SC joints) or cut-off essential borders.",
+        cause: "Shifted patient, rushed setup, or over-tight collimation before checking borders.",
+        fix: "Verify bilateral landmarks, palpate bony margins, and confirm IR centering before exposure."
+      },
+      {
+        title: "Foreign Body / Artifact",
+        tag: "Prep",
+        spot: "Unexpected bright densities (jewelry, zippers, snaps, hair ties, coins).",
+        cause: "Radiopaque items not removed from patient or clothing prior to exposure.",
+        fix: "Perform a quick patient prep check for chains, buttons, bras, hair clips, and pocket items."
+      }
+    ];
+
+    // ---------- DATA: HABITUS ----------
+    const HABITUS = {
+      thin: [
+        { label: "Chest PA", val: "90–105 kVp • 1–2.5 mAs", note: "Reduce mAs slightly; ensure full inspiration and minimize dose." },
+        { label: "Abdomen KUB", val: "70–75 kVp • 8–18 mAs", note: "Lower mAs for pediatric/thin patients; remove grid if < 10 cm." },
+        { label: "Lumbar Spine Lat", val: "82–88 kVp • 25–45 mAs", note: "Use radiolucent waist pad to keep spine parallel to IR." }
+      ],
+      average: [
+        { label: "Chest PA (Average)", val: "110–125 kVp • 2–5 mAs", note: "Standard adult baseline at 180 cm SID with grid." },
+        { label: "Abdomen KUB", val: "75–85 kVp • 20–40 mAs", note: "Standard supine expiration at 100 cm SID." },
+        { label: "Lumbar Spine Lat", val: "90–98 kVp • 60–90 mAs", note: "Use radiolucent waist pad to keep spine level." }
+      ],
+      large: [
+        { label: "Chest PA", val: "120–130 kVp • 5–10 mAs", note: "Increase mAs to maintain penetration and avoid quantum mottle." },
+        { label: "Abdomen KUB", val: "80–90 kVp • 40–70 mAs", note: "Increase kVp/mAs and consider gentle compression band or two-view split." },
+        { label: "Lumbar Spine Lat", val: "96–105 kVp • 90–140 mAs", note: "Add lead blocker behind patient to reduce scatter and keep spine level." }
+      ]
+    };
+
+    // ---------- TOAST & COPY HELPER ----------
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg || 'Copied to clipboard!');
+      } catch (e) {
+        showToast('Could not copy text.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ---------- THEME TOGGLE ----------
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+
+    function applyTheme(mode) {
+      root.setAttribute('data-theme', mode);
+      themeIcon.textContent = mode === 'dark' ? '☀️' : '🌙';
+      themeLabel.textContent = mode === 'dark' ? 'Light' : 'Dark';
+      try { localStorage.setItem('radguide-theme', mode); } catch (e) {}
+    }
+    try {
+      const saved = localStorage.getItem('radguide-theme');
+      if (saved === 'dark') applyTheme('dark');
+    } catch (e) {}
+
+    themeToggle.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+    });
+
+    // ---------- TAB NAVIGATION ----------
+    const tabs = document.querySelectorAll('.nav-tab');
+    const panels = document.querySelectorAll('.tab-panel');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.tab;
+        tabs.forEach(t => t.classList.toggle('active', t === tab));
+        panels.forEach(p => p.classList.toggle('active', p.id === `tab-${target}`));
+      });
+    });
+
+    // ---------- RENDER POSITIONING ----------
+    let currentRegion = 'All';
+    const BOOKMARKS_KEY = 'radguide-bookmarks';
+    let bookmarkedIds = [];
+    try {
+      const savedBm = JSON.parse(localStorage.getItem(BOOKMARKS_KEY) || '[]');
+      if (Array.isArray(savedBm)) bookmarkedIds = savedBm;
+    } catch (e) { bookmarkedIds = []; }
+
+    const posGrid = document.getElementById('posGrid');
+    const posSearch = document.getElementById('posSearch');
+    const posCount = document.getElementById('posCount');
+    const savedPill = document.getElementById('savedPill');
+
+    function updateSavedBadge() {
+      savedPill.textContent = `★ Saved (${bookmarkedIds.length})`;
+    }
+
+    function toggleBookmark(name) {
+      if (bookmarkedIds.includes(name)) {
+        bookmarkedIds = bookmarkedIds.filter(id => id !== name);
+        showToast('Removed from Saved');
+      } else {
+        bookmarkedIds.push(name);
+        showToast('Pinned to Saved!');
+      }
+      try { localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarkedIds)); } catch (e) {}
+      updateSavedBadge();
+      renderPositions();
+    }
+
+    function renderPositions() {
+      const q = posSearch.value.trim().toLowerCase();
+      const list = POSITIONS.filter(p => {
+        const isSaved = bookmarkedIds.includes(p.name);
+        const regionOk = currentRegion === 'All' || (currentRegion === 'Saved' ? isSaved : p.region === currentRegion);
+        const textOk = !q ||
+          p.name.toLowerCase().includes(q) ||
+          p.region.toLowerCase().includes(q) ||
+          p.cr.toLowerCase().includes(q);
+        return regionOk && textOk;
+      });
+      posCount.textContent = `Showing ${list.length} projection${list.length === 1 ? '' : 's'}`;
+      if (!list.length) {
+        posGrid.innerHTML = currentRegion === 'Saved'
+          ? `<div class="empty-state">No saved projections yet. Tap the ★ star on any card to pin your daily views here.</div>`
+          : `<div class="empty-state">No projections match your search. Try another term or reset filters.</div>`;
+        return;
+      }
+      posGrid.innerHTML = list.map(p => {
+        const saved = bookmarkedIds.includes(p.name);
+        const safeName = p.name.replace(/"/g, '&quot;');
+        return `
+        <article class="card">
+          <div class="card-top">
+            <div>
+              <h3 class="card-title">${p.name}</h3>
+            </div>
+            <div class="card-actions">
+              <span class="badge badge-teal">${p.region}</span>
+              <button type="button" class="star-btn ${saved ? 'saved' : ''}" data-bm="${safeName}" aria-label="${saved ? 'Remove bookmark' : 'Bookmark'} ${safeName}" title="${saved ? 'Remove from Saved' : 'Save projection'}">${saved ? '★' : '☆'}</button>
+            </div>
+          </div>
+          <div class="diagram-box">${p.svg}</div>
+          <div class="info-list">
+            <div><strong>CR:</strong> ${p.cr}</div>
+            <div><strong>SID:</strong> ${p.sid}</div>
+            <div><strong>Guide:</strong> ${p.tech}</div>
+            <div><strong>Criteria:</strong> ${p.criteria}</div>
+          </div>
+          <div class="callout callout-amber">
+            <strong>Why repeats happen:</strong> ${p.repeat}
+          </div>
+        </article>
+      `;
+      }).join('');
+
+      posGrid.querySelectorAll('.star-btn').forEach(btn => {
+        btn.addEventListener('click', () => toggleBookmark(btn.dataset.bm));
+      });
+    }
+
+    document.querySelectorAll('#regionPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentRegion = btn.dataset.region;
+        document.querySelectorAll('#regionPills .pill').forEach(b => b.classList.toggle('active', b === btn));
+        renderPositions();
+      });
+    });
+    posSearch.addEventListener('input', renderPositions);
+    updateSavedBadge();
+    renderPositions();
+
+    // ---------- 15% RULE CALCULATOR ----------
+    let ruleMode = 'inc';
+    const kvpInput = document.getElementById('kvpInput');
+    const masInput = document.getElementById('masInput');
+    const btnInc15 = document.getElementById('btnInc15');
+    const btnDec15 = document.getElementById('btnDec15');
+    const newKvp = document.getElementById('newKvp');
+    const newMas = document.getElementById('newMas');
+    const ruleNote = document.getElementById('ruleNote');
+
+    function calc15() {
+      const k = parseFloat(kvpInput.value) || 0;
+      const m = parseFloat(masInput.value) || 0;
+      if (ruleMode === 'inc') {
+        newKvp.textContent = Math.round(k * 1.15);
+        newMas.textContent = (m * 0.5).toFixed(1);
+        ruleNote.textContent = 'Increasing kVp by 15% allows halving mAs (0.5×) for similar exposure and lower patient dose.';
+        btnInc15.classList.add('btn-primary');
+        btnDec15.classList.remove('btn-primary');
+      } else {
+        newKvp.textContent = Math.round(k * 0.85);
+        newMas.textContent = (m * 2).toFixed(1);
+        ruleNote.textContent = 'Decreasing kVp by 15% requires doubling mAs (2×) for similar exposure and higher contrast.';
+        btnDec15.classList.add('btn-primary');
+        btnInc15.classList.remove('btn-primary');
+      }
+    }
+    btnInc15.addEventListener('click', () => { ruleMode = 'inc'; calc15(); });
+    btnDec15.addEventListener('click', () => { ruleMode = 'dec'; calc15(); });
+    kvpInput.addEventListener('input', calc15);
+    masInput.addEventListener('input', calc15);
+    calc15();
+
+    document.getElementById('copy15Btn').addEventListener('click', () => {
+      const modeLabel = ruleMode === 'inc' ? '+15% kVp' : '-15% kVp';
+      copyText(
+        `RadGuide 15% Rule (${modeLabel}): ${kvpInput.value} kVp / ${masInput.value} mAs → ${newKvp.textContent} kVp / ${newMas.textContent} mAs`,
+        '15% Rule summary copied!'
+      );
+    });
+
+    // ---------- INVERSE SQUARE LAW / SID CALCULATOR ----------
+    const oldMasSid = document.getElementById('oldMasSid');
+    const oldSid = document.getElementById('oldSid');
+    const newSid = document.getElementById('newSid');
+    const newMasSid = document.getElementById('newMasSid');
+    const sidMultiplier = document.getElementById('sidMultiplier');
+    const sidNote = document.getElementById('sidNote');
+    const preset100to180 = document.getElementById('preset100to180');
+    const preset180to100 = document.getElementById('preset180to100');
+
+    function updateSidPresetHighlight(d1, d2) {
+      preset100to180.classList.toggle('btn-primary', d1 === 100 && d2 === 180);
+      preset180to100.classList.toggle('btn-primary', d1 === 180 && d2 === 100);
+    }
+
+    function calcSid() {
+      const m = parseFloat(oldMasSid.value) || 0;
+      const d1 = parseFloat(oldSid.value) || 1;
+      const d2 = parseFloat(newSid.value) || 1;
+      const factor = (d2 * d2) / (d1 * d1);
+      newMasSid.textContent = (m * factor).toFixed(1);
+      sidMultiplier.textContent = `${factor.toFixed(2)}×`;
+      sidNote.textContent = `Moving SID from ${d1} cm to ${d2} cm adjusts required mAs by ${factor.toFixed(2)}×.`;
+      updateSidPresetHighlight(d1, d2);
+    }
+
+    preset100to180.addEventListener('click', () => {
+      oldSid.value = 100;
+      newSid.value = 180;
+      calcSid();
+    });
+    preset180to100.addEventListener('click', () => {
+      oldSid.value = 180;
+      newSid.value = 100;
+      calcSid();
+    });
+
+    [oldMasSid, oldSid, newSid].forEach(el => el.addEventListener('input', calcSid));
+    calcSid();
+
+    document.getElementById('copySidBtn').addEventListener('click', () => {
+      copyText(
+        `RadGuide SID Calculator: ${oldMasSid.value} mAs @ ${oldSid.value} cm → ${newMasSid.textContent} mAs @ ${newSid.value} cm (${sidMultiplier.textContent})`,
+        'SID summary copied!'
+      );
+    });
+
+    // ---------- HABITUS ADJUSTER ----------
+    const habitusGrid = document.getElementById('habitusGrid');
+    function renderHabitus(key) {
+      habitusGrid.innerHTML = HABITUS[key].map(item => `
+        <div class="habitus-item">
+          <small>${item.label}</small>
+          <strong>${item.val}</strong>
+          <span>${item.note}</span>
+        </div>
+      `).join('');
+    }
+    document.querySelectorAll('#habitusPills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#habitusPills .pill').forEach(b => b.classList.toggle('active', b === btn));
+        renderHabitus(btn.dataset.habitus);
+      });
+    });
+    renderHabitus('average');
+
+    // ---------- RENDER ARTIFACTS ----------
+    const artGrid = document.getElementById('artGrid');
+    const artSearch = document.getElementById('artSearch');
+    function renderArtifacts() {
+      const q = artSearch.value.trim().toLowerCase();
+      const list = ARTIFACTS.filter(a =>
+        !q ||
+        a.title.toLowerCase().includes(q) ||
+        a.spot.toLowerCase().includes(q) ||
+        a.cause.toLowerCase().includes(q) ||
+        a.fix.toLowerCase().includes(q)
+      );
+      if (!list.length) {
+        artGrid.innerHTML = `<div class="empty-state">No matching artifacts found.</div>`;
+        return;
+      }
+      artGrid.innerHTML = list.map(a => `
+        <article class="card">
+          <div class="card-top">
+            <h3 class="card-title">${a.title}</h3>
+            <span class="badge badge-rose">${a.tag}</span>
+          </div>
+          <div class="info-list">
+            <div><strong>How to spot it:</strong> ${a.spot}</div>
+            <div><strong>Cause:</strong> ${a.cause}</div>
+          </div>
+          <div class="callout callout-emerald">
+            <strong>Quick fix:</strong> ${a.fix}
+          </div>
+        </article>
+      `).join('');
+    }
+    artSearch.addEventListener('input', renderArtifacts);
+    renderArtifacts();
+
+    // ---------- SUGGEST-A-VIEW MODAL ----------
+    const suggestModal = document.getElementById('suggestModal');
+    const openFormLink = document.getElementById('openFormLink');
+    const reqViewName = document.getElementById('reqViewName');
+    const reqRegion = document.getElementById('reqRegion');
+    const reqNotes = document.getElementById('reqNotes');
+
+    function buildRequestText() {
+      const name = reqViewName.value.trim() || '(Not specified)';
+      const region = reqRegion.value;
+      const notes = reqNotes.value.trim() || 'None';
+      return `RadGuide View Request\nProjection: ${name}\nRegion: ${region}\nNotes: ${notes}`;
+    }
+
+    function openSuggestModal() {
+      if (SUGGEST_FORM_URL) {
+        openFormLink.href = SUGGEST_FORM_URL;
+      } else {
+        openFormLink.href = `mailto:?subject=${encodeURIComponent('RadGuide View Suggestion')}&body=${encodeURIComponent(buildRequestText())}`;
+      }
+      suggestModal.classList.add('open');
+    }
+
+    document.querySelectorAll('[data-open-suggest]').forEach(btn => {
+      btn.addEventListener('click', openSuggestModal);
+    });
+    document.getElementById('closeSuggestModal').addEventListener('click', () => {
+      suggestModal.classList.remove('open');
+    });
+    suggestModal.addEventListener('click', (e) => {
+      if (e.target === suggestModal) suggestModal.classList.remove('open');
+    });
+    document.getElementById('copyReqBtn').addEventListener('click', () => {
+      copyText(buildRequestText(), 'View request copied!');
+    });
+    openFormLink.addEventListener('click', (e) => {
+      if (!SUGGEST_FORM_URL) {
+        e.preventDefault();
+        copyText(buildRequestText(), 'Request copied! Paste it into your email or message.');
+      }
+    });
+
+    // ---------- PWA: DYNAMIC MANIFEST & SAFE INLINE SERVICE WORKER ----------
+    (function initPWA() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0d9488"/><rect x="38" y="38" width="116" height="116" rx="18" fill="none" stroke="#fff" stroke-width="10"/><circle cx="96" cy="96" r="22" fill="none" stroke="#fff" stroke-width="10"/><path d="M96 38v22M96 132v22M38 96h22M132 96h22" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const manifest = {
+          name: 'RadGuide — X-Ray Positioning & Exposure Reference',
+          short_name: 'RadGuide',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#f4f7fa',
+          theme_color: '#0d9488',
+          icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' }]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(manifestLink);
+      } catch (e) {}
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+        try {
+          const swCode = `
+            const CACHE = 'radguide-v1.2';
+            self.addEventListener('install', e => { self.skipWaiting(); });
+            self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
+            self.addEventListener('fetch', e => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(
+                caches.match(e.request).then(cached => cached || fetch(e.request).then(res => {
+                  const copy = res.clone();
+                  caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+                  return res;
+                }).catch(() => cached))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'text/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).then(() => {
+            document.getElementById('pwaStatus').classList.add('show');
+          }).catch(() => {});
+        } catch (e) {}
+      }
+    })();
+  </script>
+</body>
+</html>
